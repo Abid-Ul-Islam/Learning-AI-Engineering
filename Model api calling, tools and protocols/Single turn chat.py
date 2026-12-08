@@ -5,13 +5,15 @@ load_dotenv()
 
 client = anthropic.Anthropic()
 
+user_message = input()
+
 message = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-haiku-5-5",
     max_tokens=1000,
     messages=[
         {
             "role": "user",
-            "content": "what is 2 + 2?",
+            "content": user_message,
         }
     ],
 )
