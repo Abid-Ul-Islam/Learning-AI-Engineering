@@ -100,9 +100,3 @@ final_text = next(
     block.text for block in final_response.content if block.type == "text"
 )
 print(f"\nClaude's response:\n{final_text}")
-
-# Verify formatting
-print("\n--- Verification ---")
-print(f"✓ Tool results sent in single user message: {len(tool_results)} results")
-print("✓ No text before tool results in content array")
-print("✓ Conversation formatted correctly for future parallel tool use")
