@@ -1,3 +1,4 @@
+import json
 import asyncio
 import anthropic
 from dotenv import load_dotenv
@@ -17,31 +18,61 @@ async def get_time(timezone):
 
 
 async def execute_tool(tool_use):
-    config = tool_registry.get(tool_use.name)
+    config = tool_registry.get(tool_use["name"])
 
     if config is None:
-        raise ValueError(f"Unknown tool: {tool_use.name}")
+        raise ValueError(f"Unknown tool: {tool_use['name']}")
 
-    return await config["function"](**tool_use.input)
+    return await config["function"](**tool_use["input"])
 
 async def make_request():
+
+    tool_uses = []
+
     async with client.messages.stream(
         model="claude-haiku-5-5",
         max_tokens=1024,
         messages=chat_history,
         tools=tools
     ) as stream:
+        
+        tool_id = None
+        tool_name = None
+        tool_input = ""
+
         async for event in stream:
-            print()
-            rprint(event)
-            print()
+
+            if event.type == "content_block_start":
+                if event.content_block.type == "tool_use":
+                    tool_id = event.content_block.id
+                    tool_name = event.content_block.name
+                    tool_input = ""
+
+            elif event.type == "content_block_delta":
+
+                if event.delta.type == "text_delta":
+                    print(event.delta.text, end="", flush=True)
+
+                elif tool_name and event.delta.type == "input_json_delta":
+                    tool_input += event.delta.partial_json
+
+            elif event.type == "content_block_stop":
+                if tool_name is not None:
+                    parsed_input = json.loads(tool_input)
+
+                    tool_uses.append({
+                        "id": tool_id,
+                        "name": tool_name,
+                        "input": parsed_input
+                    })
+
+                    tool_id = None
+                    tool_name = None
+                    tool_input = ""
 
         response = await stream.get_final_message()
     
-    print()
-    print("done")
-    print()
-    return response
+    return response , tool_uses
 
 def append_user_message(message):
    chat_history.append({ "role": "user", "content": message})
@@ -86,6 +117,7 @@ tools = [
 async def main():
 
  while True :
+    print()
     user_prompt = input("User: ")
     
     if user_prompt == "exit":
@@ -93,11 +125,10 @@ async def main():
     
     append_user_message(user_prompt);
 
-    response = await make_request()
+    response, tool_uses = await make_request()
 
     while response.stop_reason == "tool_use":
         append_model_response(response.content)
-        tool_uses = [block for block in response.content if block.type == "tool_use"]
 
         tool_results=[]
         coroutines = [
@@ -110,23 +141,14 @@ async def main():
         for tool_use, result in zip(tool_uses, results):
             tool_results.append({
                 "type": "tool_result",
-                "tool_use_id": tool_use.id,
+                "tool_use_id": tool_use["id"],
                 "content": str(result)
             })
         
         append_user_message(tool_results)
-        response = await make_request()
-    
+        response, tool_uses = await make_request()
 
-    model_response = ""
-    for block in response.content:
-        if block.type == "text":
-            model_response += block.text
-
-    append_model_response(model_response)
-        
-
-    
+    append_model_response(response.content)
 
 if __name__ == "__main__":
     asyncio.run(main())
