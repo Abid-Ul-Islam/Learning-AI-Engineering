@@ -5,7 +5,6 @@ import sys
 import uuid
 from copy import deepcopy
 from typing import Any, Callable
-from rich import print as rprint
 
 
 PROTOCOL_VERSION = "2026-07-28"
@@ -15,8 +14,8 @@ CAPABILITIES_KEY = "io.modelcontextprotocol/clientCapabilities"
 CLIENT_INFO_KEY = "io.modelcontextprotocol/clientInfo"
 SERVER_INFO_KEY = "io.modelcontextprotocol/serverInfo"
 
-CLIENT_INFO = {"name": "lesson-07-client", "version": "1.0.0"}
-SERVER_INFO = {"name": "notes-lesson-07", "version": "2.0.0"}
+CLIENT_INFO = {"name": "abid-client", "version": "1.0.0"}
+SERVER_INFO = {"name": "local-server", "version": "2.0.0"}
 SERVER_CAPABILITIES = {
     "tools": {"listChanged": False},
     "resources": {"listChanged": False, "subscribe": False},
@@ -113,9 +112,6 @@ def make_request(
 ) -> dict[str, Any]:
     body_params = dict(params or {})
     body_params["_meta"] = request_meta(version)
-    res = {"jsonrpc": "2.0", "id": request_id, "method": method, "params": body_params}
-
-
     return {"jsonrpc": "2.0", "id": request_id, "method": method, "params": body_params}
 
 
@@ -160,7 +156,7 @@ def validate_request(message: dict[str, Any]) -> None:
     if not isinstance(meta, dict):
         raise RpcProblem(-32602, "params._meta is required")
     requested = meta.get(VERSION_KEY)
-    if not isinstance(requested, str):
+    if not isinstance(requested, str):  
         raise RpcProblem(-32602, f"{VERSION_KEY} is required")
     if requested not in SUPPORTED_VERSIONS:
         raise RpcProblem(
@@ -388,9 +384,7 @@ def demo() -> None:
         make_request(7, "prompts/get", {"name": "review_note", "arguments": {"note_id": "note-1"}}),
         make_request(8, "tools/list", version="2027-01-01"),
     ]
-
     print("MCP 2026-07-28 stateless notes server")
-
     for message in scenarios:
         response = dispatch(message)
         print(f"\n{message['method']} id={message['id']}")
