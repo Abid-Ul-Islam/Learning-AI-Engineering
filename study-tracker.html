@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fast-Track: Phase 11 + Phase 14 Study Tracker</title>
+    <style>
+      :root {
+        --bg: #0f1420;
+        --panel: #161c2b;
+        --panel2: #1d2538;
+        --ink: #e8edf6;
+        --muted: #9aa7bd;
+        --line: #2a3550;
+        --accent: #f0a830;
+        --accent2: #5b8cff;
+        --ready: #39c07a;
+        --done: #39c07a;
+        --locked: #5a6478;
+        --warn: #e0652a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        line-height: 1.5;
+      }
+      a {
+        color: var(--accent2);
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 28px 20px 80px;
+      }
+      header h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      header p {
+        color: var(--muted);
+        margin: 0 0 18px;
+        max-width: 72ch;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: linear-gradient(180deg, var(--bg) 70%, rgba(15, 20, 32, 0));
+        padding: 10px 0 14px;
+        margin-bottom: 8px;
+      }
+      .progwrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .track {
+        flex: 1;
+        min-width: 220px;
+        height: 12px;
+        background: var(--panel2);
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .fill {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--accent), var(--ready));
+        transition: width 0.35s ease;
+      }
+      .pct {
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+        font-size: 14px;
+        min-width: 120px;
+      }
+      .btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      button {
+        background: var(--panel2);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent2);
+      }
+      button.primary {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      label.toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      section {
+        margin: 26px 0;
+      }
+      h2 {
+        font-size: 18px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+        margin: 0 0 4px;
+      }
+      h2 .n {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 14px;
+      }
+      .clusterhead {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 16px 0 6px;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .flow {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 2px 0 10px;
+      }
+      .flow code {
+        background: var(--panel2);
+        padding: 1px 6px;
+        border-radius: 5px;
+        color: var(--ink);
+      }
+      ul.items {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      li.item {
+        display: grid;
+        grid-template-columns: 26px 54px 1fr;
+        gap: 10px;
+        align-items: start;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin: 7px 0;
+        transition:
+          opacity 0.2s,
+          border-color 0.2s;
+      }
+      li.item.locked {
+        opacity: 0.52;
+      }
+      li.item.ready {
+        border-color: #2f6b4e;
+      }
+      li.item.done {
+        border-color: #2f6b4e;
+        background: #13251d;
+      }
+      li.item .chk {
+        width: 22px;
+        height: 22px;
+        margin-top: 1px;
+        cursor: pointer;
+        accent-color: var(--ready);
+      }
+      .tag {
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+        white-space: nowrap;
+      }
+      .title {
+        font-weight: 600;
+      }
+      .title .status {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 1px 7px;
+        border-radius: 999px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      .status.s-ready {
+        background: rgba(57, 192, 122, 0.16);
+        color: var(--ready);
+      }
+      .status.s-locked {
+        background: rgba(90, 100, 120, 0.2);
+        color: var(--muted);
+      }
+      .status.s-done {
+        background: rgba(57, 192, 122, 0.16);
+        color: var(--ready);
+      }
+      .status.s-defer {
+        background: rgba(224, 101, 42, 0.16);
+        color: var(--warn);
+      }
+      .meta {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .meta .req {
+        color: var(--ink);
+      }
+      .pills {
+        margin-top: 5px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .pill {
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        background: var(--panel2);
+      }
+      .pill.ok {
+        color: var(--ready);
+        border-color: #2f6b4e;
+      }
+      .pill.miss {
+        color: var(--warn);
+        border-color: #5a3a24;
+      }
+      .note {
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .callout {
+        background: var(--panel2);
+        border: 1px solid var(--warn);
+        border-left-width: 4px;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin: 10px 0;
+      }
+      .callout b {
+        color: var(--accent);
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 12.5px;
+        margin: 6px 0 2px;
+      }
+      .item.project {
+        background: #141c30;
+      }
+      .item.project.ready {
+        border-color: var(--accent2);
+      }
+      .status.s-proj {
+        background: rgba(91, 140, 255, 0.18);
+        color: var(--accent2);
+      }
+      .projmsg {
+        color: var(--accent2);
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 5px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 40px;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      @media (max-width: 560px) {
+        li.item {
+          grid-template-columns: 26px 1fr;
+        }
+        .tag {
+          grid-column: 2;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Fast-Track Study Tracker — Phase 11 + Phase 14</h1>
+        <p>
+          A pruned, dependency-gated path through <b>LLM Engineering</b> and
+          <b>Agent Engineering</b>, skipping the Phases 0–10 "build the model"
+          track. Each lesson unlocks (turns
+          <span style="color: var(--ready)">green “ready”</span>) once its
+          <i>real</i> prerequisites are ticked — not the broad phase-wide
+          prereqs the lessons list.
+          <b style="color: var(--accent2)">🚀 Capstone projects</b> are
+          interspersed as suggestions — each lights up the moment you've learned
+          enough to attempt it, and nothing later depends on finishing one.
+          Progress saves in your browser.
+        </p>
+      </header>
+
+      <div class="bar">
+        <div class="progwrap">
+          <div class="track"><div class="fill" id="fill"></div></div>
+          <div class="pct" id="pct">0 / 0 done</div>
+          <div class="btns">
+            <label class="toggle"
+              ><input type="checkbox" id="onlyReady" /> Show ready/done
+              only</label
+            >
+            <button id="export">Export progress</button>
+            <button id="importBtn">Import</button>
+            <input
+              type="file"
+              id="importFile"
+              accept="application/json"
+              class="hidden"
+            />
+            <button id="reset">Reset</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span>☐ not started · ✅ done</span>
+          <span
+            ><span
+              class="status s-ready"
+              style="padding: 1px 7px; border-radius: 999px"
+              >ready</span
+            >
+            prereqs met</span
+          >
+          <span
+            ><span
+              class="status s-locked"
+              style="padding: 1px 7px; border-radius: 999px"
+              >locked</span
+            >
+            prereqs pending</span
+          >
+          <span
+            ><span
+              class="status s-defer"
+              style="padding: 1px 7px; border-radius: 999px"
+              >defer</span
+            >
+            optional leaf</span
+          >
+          <span
+            ><span
+              class="status s-proj"
+              style="padding: 1px 7px; border-radius: 999px"
+              >🚀 project</span
+            >
+            ready to attempt</span
+          >
+        </div>
+      </div>
+
+      <div id="app"></div>
+
+      <footer>
+        Personal study file — not part of the curriculum; don't commit it. Built
+        from a hand-pruned read of every lesson's objectives, so the gating
+        reflects <i>load-bearing</i> dependencies only. Companion prose:
+        <code>STUDY-GUIDE-PHASE-11-14.md</code>.
+      </footer>
+    </div>
+
+    <script>
+      /* ---- Data: id, number label, title, prereqs (in-scope ids), note, flag ---- */
+      const DATA = [
+        {
+          group: "Background — concept only (~1 hr, do NOT build)",
+          flow: "Just enough mental model of what an LLM is. Read the intro sections; skip all training/building.",
+          items: [
+            {
+              id: "bg-tokens",
+              num: "10.01",
+              t: "Tokens, vocabulary & context window",
+              req: [],
+              note: "Read first 2 sections of 10-llms-from-scratch/01-tokenizers. Concept only.",
+            },
+            {
+              id: "bg-sampling",
+              num: "10.04",
+              t: "Generation & sampling (temperature, top-k/p)",
+              req: [],
+              note: "Read the generation section of 10-...04-pre-training-mini-gpt. Skip the training.",
+            },
+          ],
+        },
+
+        {
+          group: "Phase 11 — LLM Engineering",
+          flow: "Spine: <code>01 → 03 → 09</code>. Everything else branches off it.",
+          items: [
+            {
+              id: "p11-01",
+              num: "11.01",
+              t: "Prompt Engineering",
+              req: ["bg-tokens", "bg-sampling"],
+              note: "Start here. Foundation of both phases.",
+            },
+            {
+              id: "p11-02",
+              num: "11.02",
+              t: "Few-Shot & Chain-of-Thought",
+              req: ["p11-01"],
+            },
+            {
+              id: "p11-03",
+              num: "11.03",
+              t: "Structured Outputs (JSON / schema)",
+              req: ["p11-01"],
+              note: "Spine. Gate to function calling.",
+            },
+            {
+              id: "p11-04",
+              num: "11.04",
+              t: "Embeddings",
+              req: ["p11-01"],
+              note: "Only needs vectors + cosine similarity intuition.",
+            },
+            {
+              id: "p11-05",
+              num: "11.05",
+              t: "Context Engineering",
+              req: ["p11-01", "p11-02"],
+            },
+            {
+              id: "p11-06",
+              num: "11.06",
+              t: "RAG",
+              req: ["p11-03", "p11-04", "p11-05"],
+              note: "Ignore the lesson's “01–05” range; these three are what it uses.",
+            },
+            {
+              id: "p11-07",
+              num: "11.07",
+              t: "Advanced RAG (chunking, rerank, hybrid)",
+              req: ["p11-06"],
+            },
+            {
+              id: "proj-19-02",
+              proj: true,
+              num: "19.02",
+              t: "Project: RAG over a Codebase",
+              req: ["p11-04", "p11-06", "p11-07"],
+              note: "Semantic search + grounded answers over a real repo. The full retrieval pipeline is in reach now; Phase 17 adds production scaling later.",
+            },
+            {
+              id: "p11-09",
+              num: "11.09",
+              t: "Function Calling",
+              req: ["p11-03"],
+              note: "Spine + the bridge to ALL of Phase 14. Do before 14.01.",
+            },
+            {
+              id: "p11-10",
+              num: "11.10",
+              t: "Evaluation & Testing",
+              req: ["p11-01", "p11-09"],
+            },
+            {
+              id: "p11-11",
+              num: "11.11",
+              t: "Caching, Rate Limiting & Cost",
+              req: ["p11-09"],
+            },
+            {
+              id: "p11-12",
+              num: "11.12",
+              t: "Guardrails & Safety",
+              req: ["p11-01", "p11-09"],
+            },
+            {
+              id: "proj-19-08",
+              proj: true,
+              num: "19.08",
+              t: "Project: Production RAG Chatbot",
+              req: ["p11-06", "p11-07", "p11-10", "p11-12"],
+              note: "A grounded chatbot with retrieval, evaluation and guardrails. A working prototype is fully in reach now; Phase 17/18 harden it for production.",
+            },
+            {
+              id: "p11-14",
+              num: "11.14",
+              t: "Model Context Protocol (MCP)",
+              req: ["p11-09", "p11-03"],
+              note: "Enough MCP for all of Phase 14 — Phase 13 not required.",
+            },
+            {
+              id: "proj-19-13",
+              proj: true,
+              num: "19.13",
+              t: "Project: MCP Server (with tools)",
+              req: ["p11-14"],
+              note: "Build and expose an MCP server your agents can call. The core server is reachable now; Phase 13 adds registry, supply-chain and conformance hardening later.",
+            },
+            {
+              id: "p11-15",
+              num: "11.15",
+              t: "Prompt Caching",
+              req: ["p11-01", "p11-05", "p11-11"],
+            },
+            {
+              id: "p11-16",
+              num: "11.16",
+              t: "LangGraph State Machines",
+              req: ["p11-09", "p11-14"],
+              note: "Feeds Phase 14.13.",
+            },
+            {
+              id: "p11-17",
+              num: "11.17",
+              t: "Agent Framework Tradeoffs",
+              req: ["p11-09", "p11-16"],
+            },
+            {
+              id: "p11-08",
+              num: "11.08",
+              t: "Fine-Tuning LoRA / QLoRA",
+              req: [],
+              flag: "defer",
+              note: "Deferrable leaf — nothing in Phase 11/14 depends on it, and it's the only lesson needing the deep DL chain (backprop → attention → SFT → quantization). Do it last or as a later side-quest.",
+            },
+            {
+              id: "p11-13",
+              num: "11.13",
+              t: "Production App (capstone)",
+              req: ["p11-01", "p11-03", "p11-06", "p11-09", "p11-12", "p11-14"],
+              note: "Do last; ties the phase together.",
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · Spine",
+          flow: "Do these two first; they gate everything below.",
+          items: [
+            {
+              id: "p14-01",
+              num: "14.01",
+              t: "The Agent Loop (ReAct)",
+              req: ["p11-09"],
+              note: "Gated on Phase 11 function calling.",
+            },
+            {
+              id: "p14-06",
+              num: "14.06",
+              t: "Tool Use & Function Calling",
+              req: ["p14-01"],
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · A — Reasoning patterns",
+          flow: "<code>02 → 03 → 04</code>, plus 05 and 11.",
+          items: [
+            {
+              id: "p14-02",
+              num: "14.02",
+              t: "ReWOO / Plan-and-Execute",
+              req: ["p14-01"],
+            },
+            {
+              id: "proj-trackA",
+              proj: true,
+              num: "19.20-29",
+              t: "Project: Agent Harness Build (Track A, 10 stages)",
+              req: ["p11-09", "p14-01", "p14-02", "p14-06"],
+              note: "The core agent-engineering build: agent loop → tool registry → JSON-RPC transport → dispatcher → plan/execute → verification gates → sandbox → eval harness → OTel traces. The single most interview-relevant project here. Start now; later stages reuse the workbench + eval lessons (14.30/33/36/38/23) you'll reach.",
+            },
+            {
+              id: "p14-03",
+              num: "14.03",
+              t: "Reflexion (verbal RL)",
+              req: ["p14-02"],
+            },
+            {
+              id: "p14-04",
+              num: "14.04",
+              t: "Tree of Thoughts / LATS",
+              req: ["p14-03"],
+            },
+            {
+              id: "p14-05",
+              num: "14.05",
+              t: "Self-Refine & CRITIC",
+              req: ["p14-03"],
+            },
+            {
+              id: "p14-11",
+              num: "14.11",
+              t: "Planning: HTN & Evolutionary",
+              req: ["p14-02"],
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · B — Memory & skills",
+          flow: "<code>07 → 08 → 09</code>, plus 10.",
+          items: [
+            {
+              id: "p14-07",
+              num: "14.07",
+              t: "MemGPT: virtual context / paging",
+              req: ["p14-06"],
+            },
+            {
+              id: "p14-08",
+              num: "14.08",
+              t: "Memory Blocks & Sleep-Time Compute",
+              req: ["p14-07"],
+            },
+            {
+              id: "p14-09",
+              num: "14.09",
+              t: "Hybrid Memory (Mem0: vector+graph+KV)",
+              req: ["p14-08"],
+            },
+            {
+              id: "p14-10",
+              num: "14.10",
+              t: "Skill Libraries (Voyager)",
+              req: ["p14-08"],
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · C — Frameworks",
+          flow: "Start with <code>12</code> (the mindset); the runtimes are independent.",
+          items: [
+            {
+              id: "p14-12",
+              num: "14.12",
+              t: "Anthropic Workflow Patterns",
+              req: ["p14-01"],
+            },
+            {
+              id: "p14-13",
+              num: "14.13",
+              t: "LangGraph: stateful graphs",
+              req: ["p14-12"],
+            },
+            {
+              id: "p14-14",
+              num: "14.14",
+              t: "AutoGen: actor model",
+              req: ["p14-12"],
+            },
+            {
+              id: "p14-15",
+              num: "14.15",
+              t: "CrewAI: role-based crews",
+              req: ["p14-14"],
+            },
+            {
+              id: "p14-16",
+              num: "14.16",
+              t: "OpenAI Agents SDK",
+              req: ["p14-06"],
+            },
+            {
+              id: "p14-17",
+              num: "14.17",
+              t: "Claude Agent SDK",
+              req: ["p14-10"],
+            },
+            {
+              id: "p14-18",
+              num: "14.18",
+              t: "Agno & Mastra runtimes",
+              req: ["p14-13"],
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · D — Benchmarks & modalities",
+          flow: "<code>19 → 20 → 21</code>; 22 is standalone.",
+          items: [
+            {
+              id: "p14-19",
+              num: "14.19",
+              t: "Benchmarks: SWE-bench, GAIA",
+              req: ["p14-06"],
+            },
+            {
+              id: "p14-20",
+              num: "14.20",
+              t: "Benchmarks: WebArena, OSWorld",
+              req: ["p14-19"],
+            },
+            {
+              id: "p14-21",
+              num: "14.21",
+              t: "Computer Use agents",
+              req: ["p14-20"],
+              note: "Reinforces 14.27 (prompt injection) — do them close together.",
+            },
+            {
+              id: "p14-22",
+              num: "14.22",
+              t: "Voice Agents (Pipecat, LiveKit)",
+              req: ["p14-12"],
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · E — Observability",
+          flow: "24 and 23 reference each other — do as a pair.",
+          items: [
+            {
+              id: "p14-24",
+              num: "14.24",
+              t: "Observability Platforms (Langfuse/Phoenix/Opik)",
+              req: ["p14-13"],
+            },
+            {
+              id: "p14-23",
+              num: "14.23",
+              t: "OpenTelemetry GenAI conventions",
+              req: ["p14-24"],
+            },
+            {
+              id: "proj-19-11",
+              proj: true,
+              num: "19.11",
+              t: "Project: LLM Observability Dashboard",
+              req: ["p14-24", "p14-23"],
+              note: "A dashboard over agent traces using OTel GenAI conventions. Fully reachable now; Phase 17 adds infra-grade inference metrics later.",
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · F — Safety & orchestration",
+          flow: "30 synthesizes the phase — do it after A–F.",
+          items: [
+            {
+              id: "p14-25",
+              num: "14.25",
+              t: "Multi-Agent Debate",
+              req: ["p14-12", "p14-05"],
+            },
+            {
+              id: "p14-26",
+              num: "14.26",
+              t: "Failure Modes: why agents break",
+              req: ["p14-05", "p14-24"],
+            },
+            {
+              id: "p14-27",
+              num: "14.27",
+              t: "Prompt Injection & PVE Defense",
+              req: ["p14-06"],
+              note: "Reinforces 14.21 (computer use).",
+            },
+            {
+              id: "p14-28",
+              num: "14.28",
+              t: "Orchestration: supervisor/swarm/hierarchical",
+              req: ["p14-12", "p14-25"],
+            },
+            {
+              id: "proj-19-10",
+              proj: true,
+              num: "19.10",
+              t: "Project: Multi-Agent Software Team",
+              req: ["p14-15", "p14-28"],
+              note: "A role-based team (planner / coder / reviewer) built on CrewAI + orchestration patterns. Prototype now; Phase 16 deepens coordination, consensus and scaling.",
+            },
+            {
+              id: "p14-29",
+              num: "14.29",
+              t: "Production Runtimes: queue/event/cron",
+              req: ["p14-13", "p14-22"],
+            },
+            {
+              id: "p14-30",
+              num: "14.30",
+              t: "Eval-Driven Agent Development",
+              req: ["p14-05", "p14-09", "p14-13", "p14-26"],
+              note: "Capstone of the research half — after A–F.",
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · G — Agent Workbench (build project)",
+          flow: "Self-contained sequence — do in order. Only external edge: 31 ← 26.",
+          items: [
+            {
+              id: "p14-31",
+              num: "14.31",
+              t: "Why Capable Models Still Fail",
+              req: ["p14-26"],
+            },
+            {
+              id: "p14-32",
+              num: "14.32",
+              t: "The Minimal Agent Workbench",
+              req: ["p14-31"],
+            },
+            {
+              id: "p14-33",
+              num: "14.33",
+              t: "Instructions as Executable Constraints",
+              req: ["p14-32"],
+            },
+            {
+              id: "p14-34",
+              num: "14.34",
+              t: "Repo Memory & Durable State",
+              req: ["p14-32"],
+            },
+            {
+              id: "p14-35",
+              num: "14.35",
+              t: "Initialization Scripts",
+              req: ["p14-32", "p14-34"],
+            },
+            {
+              id: "p14-36",
+              num: "14.36",
+              t: "Scope Contracts & Task Boundaries",
+              req: ["p14-32", "p14-33"],
+            },
+            {
+              id: "p14-37",
+              num: "14.37",
+              t: "Runtime Feedback Loops",
+              req: ["p14-32", "p14-35"],
+            },
+            {
+              id: "p14-38",
+              num: "14.38",
+              t: "Verification Gates",
+              req: ["p14-33", "p14-36", "p14-37"],
+            },
+            {
+              id: "p14-39",
+              num: "14.39",
+              t: "Reviewer Agent",
+              req: ["p14-38"],
+            },
+            {
+              id: "p14-40",
+              num: "14.40",
+              t: "Multi-Session Handoff",
+              req: ["p14-34", "p14-38", "p14-39"],
+            },
+            {
+              id: "p14-41",
+              num: "14.41",
+              t: "The Workbench on a Real Repo",
+              req: ["p14-40"],
+            },
+            {
+              id: "proj-19-16",
+              proj: true,
+              num: "19.16",
+              t: "Project: GitHub Issue → PR Agent",
+              req: ["p14-41"],
+              note: "An agent that turns a GitHub issue into a pull request — built directly on your workbench-on-a-real-repo skills. Phase 15 adds permission modes and durable execution later.",
+            },
+            {
+              id: "p14-42",
+              num: "14.42",
+              t: "Capstone: Reusable Workbench Pack",
+              req: ["p14-41"],
+            },
+            {
+              id: "proj-19-01",
+              proj: true,
+              num: "19.01",
+              t: "Project: Terminal-Native Coding Agent",
+              req: ["p14-42"],
+              note: "The payoff of the whole workbench cluster: a coding agent you drive from the terminal. Build it now; Phase 15 (permission modes, kill-switches) and Phase 17 (serving) productionize it.",
+            },
+          ],
+        },
+
+        {
+          group: "Phase 14 · H — Agent product design",
+          flow: "Framing/judgment lessons, light on code. <code>47</code> has no prereqs — a fine entry point.",
+          items: [
+            {
+              id: "p14-47",
+              num: "14.47",
+              t: "Define the Outcome Before the Output",
+              req: [],
+              note: "No prerequisites — start the cluster here.",
+            },
+            {
+              id: "p14-48",
+              num: "14.48",
+              t: "Discover the Real Workflow",
+              req: ["p14-47"],
+            },
+            {
+              id: "p14-49",
+              num: "14.49",
+              t: "Map Assumptions & Riskiest-First",
+              req: ["p14-48"],
+            },
+            {
+              id: "p14-50",
+              num: "14.50",
+              t: "Smallest Testable Slice",
+              req: ["p14-49"],
+            },
+            {
+              id: "p14-51",
+              num: "14.51",
+              t: "Specs That Preserve Judgment",
+              req: ["p14-50"],
+            },
+            {
+              id: "p14-52",
+              num: "14.52",
+              t: "Design Success Metrics",
+              req: ["p14-47", "p14-51"],
+            },
+            {
+              id: "p14-53",
+              num: "14.53",
+              t: "Prototype, Pilot, or Production",
+              req: ["p14-50", "p14-51", "p14-52"],
+            },
+            {
+              id: "p14-43",
+              num: "14.43",
+              t: "Frame the Task Before Code",
+              req: ["p14-31", "p14-36"],
+            },
+            {
+              id: "p14-44",
+              num: "14.44",
+              t: "Evidence-Backed Execution Plan",
+              req: ["p14-43"],
+            },
+            {
+              id: "p14-45",
+              num: "14.45",
+              t: "Delegate with Isolation & Merge Contracts",
+              req: ["p14-39", "p14-44"],
+            },
+            {
+              id: "p14-46",
+              num: "14.46",
+              t: "Turn Corrections into System Improvements",
+              req: ["p14-41"],
+            },
+            {
+              id: "p14-54",
+              num: "14.54",
+              t: "Build a Feedback Ratchet",
+              req: ["p14-46", "p14-53"],
+            },
+          ],
+        },
+      ];
+
+      const KEY = "studyProgress_p11_14_v1";
+      const byId = {};
+      DATA.forEach((g) => g.items.forEach((it) => (byId[it.id] = it)));
+      let done = {};
+      try {
+        done = JSON.parse(localStorage.getItem(KEY) || "{}");
+      } catch (e) {
+        done = {};
+      }
+
+      const titleOf = (id) => (byId[id] ? byId[id].num : id);
+
+      function ready(it) {
+        return it.req.every((r) => done[r]);
+      }
+
+      function render() {
+        const app = document.getElementById("app");
+        const onlyReady = document.getElementById("onlyReady").checked;
+        app.innerHTML = "";
+        DATA.forEach((g) => {
+          const sec = document.createElement("section");
+          const isPhaseHead = /^(Background|Phase 11)/.test(g.group);
+          const h = document.createElement(isPhaseHead ? "h2" : "div");
+          if (isPhaseHead) {
+            h.innerHTML = g.group;
+          } else {
+            h.className = "clusterhead";
+            h.innerHTML = g.group;
+          }
+          sec.appendChild(h);
+          if (g.flow) {
+            const f = document.createElement("div");
+            f.className = "flow";
+            f.innerHTML = g.flow;
+            sec.appendChild(f);
+          }
+          const ul = document.createElement("ul");
+          ul.className = "items";
+          let shown = 0;
+          g.items.forEach((it) => {
+            const isDone = !!done[it.id],
+              isReady = ready(it),
+              defer = it.flag === "defer",
+              proj = !!it.proj;
+            if (onlyReady && !(isDone || isReady || defer)) return;
+            shown++;
+            const li = document.createElement("li");
+            li.className =
+              "item " +
+              (proj ? "project " : "") +
+              (isDone ? "done" : isReady || defer ? "ready" : "locked");
+            let statusHtml, cls;
+            if (proj) {
+              if (isDone) {
+                statusHtml = "built ✅";
+                cls = "s-done";
+              } else if (isReady) {
+                statusHtml = "🚀 attempt now";
+                cls = "s-proj";
+              } else {
+                statusHtml = "locked";
+                cls = "s-locked";
+              }
+            } else if (isDone) {
+              statusHtml = "done";
+              cls = "s-done";
+            } else if (defer) {
+              statusHtml = "defer";
+              cls = "s-defer";
+            } else if (isReady) {
+              statusHtml = "ready";
+              cls = "s-ready";
+            } else {
+              statusHtml = "locked";
+              cls = "s-locked";
+            }
+            const reqLabel = proj ? "unlocks after:" : "needs:";
+            const pills = it.req
+              .map(
+                (r) =>
+                  `<span class="pill ${done[r] ? "ok" : "miss"}">${done[r] ? "✓" : "•"} ${titleOf(r)}</span>`,
+              )
+              .join("");
+            const readyMsg =
+              proj && isReady && !isDone
+                ? `<div class="projmsg">🚀 You’re ready to attempt this project now.</div>`
+                : ``;
+            li.innerHTML = `
+        <input type="checkbox" class="chk" ${isDone ? "checked" : ""} data-id="${it.id}">
+        <span class="tag">${it.num}</span>
+        <div>
+          <div class="title">${it.t}<span class="status ${cls}">${statusHtml}</span></div>
+          ${readyMsg}
+          ${it.req.length ? `<div class="meta"><span class="req">${reqLabel}</span></div><div class="pills">${pills}</div>` : ``}
+          ${it.note ? `<div class="note">${it.note}</div>` : ``}
+        </div>`;
+            ul.appendChild(li);
+          });
+          if (shown === 0) {
+            return;
+          }
+          sec.appendChild(ul);
+          app.appendChild(sec);
+        });
+        app.querySelectorAll(".chk").forEach((c) =>
+          c.addEventListener("change", (e) => {
+            const id = e.target.dataset.id;
+            if (e.target.checked) done[id] = true;
+            else delete done[id];
+            save();
+            render();
+          }),
+        );
+        updateProg();
+      }
+
+      function updateProg() {
+        const lessonIds = Object.keys(byId).filter((k) => !byId[k].proj);
+        const projIds = Object.keys(byId).filter((k) => byId[k].proj);
+        const total = lessonIds.length;
+        const d = lessonIds.filter((k) => done[k]).length;
+        const pd = projIds.filter((k) => done[k]).length;
+        const pct = total ? Math.round((d / total) * 100) : 0;
+        document.getElementById("fill").style.width = pct + "%";
+        document.getElementById("pct").textContent =
+          `${d} / ${total} lessons · ${pct}% · 🚀 ${pd}/${projIds.length} projects`;
+      }
+      function save() {
+        localStorage.setItem(KEY, JSON.stringify(done));
+      }
+
+      document.getElementById("onlyReady").addEventListener("change", render);
+      document.getElementById("reset").addEventListener("click", () => {
+        if (confirm("Reset all progress?")) {
+          done = {};
+          save();
+          render();
+        }
+      });
+      document.getElementById("export").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(done, null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "study-progress-p11-14.json";
+        a.click();
+      });
+      document
+        .getElementById("importBtn")
+        .addEventListener("click", () =>
+          document.getElementById("importFile").click(),
+        );
+      document.getElementById("importFile").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            done = JSON.parse(r.result) || {};
+            save();
+            render();
+          } catch (err) {
+            alert("Could not read that file.");
+          }
+        };
+        r.readAsText(f);
+      });
+      render();
+    </script>
+  </body>
+</html>
