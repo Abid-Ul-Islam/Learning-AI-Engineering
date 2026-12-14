@@ -309,6 +309,60 @@
           grid-column: 2;
         }
       }
+      .focus {
+        margin-top: 6px;
+        font-size: 12.5px;
+        border-left: 3px solid var(--line);
+        padding: 2px 0 2px 9px;
+      }
+      .focus .do {
+        color: var(--ink);
+      }
+      .focus .why {
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .fb {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 1px 7px;
+        border-radius: 999px;
+        margin-right: 6px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .f-build { border-color: #39c07a; }
+      .f-build .fb { background: rgba(57, 192, 122, 0.18); color: #39c07a; }
+      .f-run { border-color: #5b8cff; }
+      .f-run .fb { background: rgba(91, 140, 255, 0.18); color: #5b8cff; }
+      .f-real { border-color: #f0a830; }
+      .f-real .fb { background: rgba(240, 168, 48, 0.18); color: #f0a830; }
+      .f-read { border-color: #5a6478; }
+      .f-read .fb { background: rgba(90, 100, 120, 0.25); color: #9aa7bd; }
+      .status.s-bridge {
+        background: rgba(240, 168, 48, 0.14);
+        color: var(--accent);
+      }
+      .practice {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .practice .muted {
+        font-style: italic;
+      }
+      .pill.projpill {
+        color: var(--accent2);
+        border-color: #2c3f73;
+      }
+      .verdict ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+      .verdict li {
+        margin: 3px 0;
+      }
     </style>
   </head>
   <body>
@@ -327,6 +381,22 @@
           enough to attempt it, and nothing later depends on finishing one.
           Progress saves in your browser.
         </p>
+        <div class="callout verdict">
+          <b>Lesson focus labels.</b>
+          <div class="legend" style="margin-top: 6px">
+            <span><span class="fb" style="background: rgba(57,192,122,.18); color: #39c07a">Build</span>write it yourself in Python, then run the tests</span>
+            <span><span class="fb" style="background: rgba(91,140,255,.18); color: #5b8cff">Run</span>read the code, run it, change one thing</span>
+            <span><span class="fb" style="background: rgba(240,168,48,.18); color: #f0a830">Real API</span>skip the toy code; do it against a real model or library</span>
+            <span><span class="fb" style="background: rgba(90,100,120,.25); color: #9aa7bd">Read</span>theory only; skip the code</span>
+          </div>
+          <div style="margin-top: 8px; color: var(--muted); font-size: 13px">
+            <b style="color: var(--ink)">Rules for every lesson:</b> Python only,
+            skip the duplicate <code>main.ts</code> / <code>main.go</code>. Always
+            read Problem + Concept. Skim Key Terms. Skip Further Reading unless a
+            lesson says otherwise. Take the 6-question quiz (5 minutes). Look at
+            <code>outputs/</code>; the skills there work as Claude skills.
+          </div>
+        </div>
       </header>
 
       <div class="bar">
@@ -492,6 +562,14 @@
               req: ["p11-01", "p11-09"],
             },
             {
+              id: "proj-trackF",
+              proj: true,
+              num: "19.64-69",
+              t: "Project: RAG System from Scratch (Track F, 6 stages)",
+              req: ["p11-07", "p11-10"],
+              note: "Six 90-minute stages in plain Python: five chunking strategies, BM25 + dense hybrid with rank fusion, a cross-encoder reranker built from scratch, HyDE / multi-query / decomposition rewriting, retrieval and faithfulness metrics, then the whole pipeline with cited answers. It builds the parts of 11.07 you only read, and shows what's inside the hosted rerankers and eval libraries that 19.02 and 19.08 use. Heads-up: stages 19.66 and 19.69 build a small transformer block in PyTorch; reread the attention section of 10.04 first, or just run those two.",
+            },
+            {
               id: "p11-11",
               num: "11.11",
               t: "Caching, Rate Limiting & Cost",
@@ -504,11 +582,19 @@
               req: ["p11-01", "p11-09"],
             },
             {
+              id: "b18-12",
+              bridge: true,
+              num: "18.12",
+              t: "Red-Teaming: PAIR & Automated Attacks",
+              req: ["p11-12"],
+              note: "Bridge lesson from Phase 18. Needed for 19.08's red-team step, which runs PAIR and TAP attacks. 11.12 names neither. Its lesson file lists 18.01 as a prerequisite; you don't need it to run PAIR.",
+            },
+            {
               id: "proj-19-08",
               proj: true,
               num: "19.08",
               t: "Project: Production RAG Chatbot",
-              req: ["p11-06", "p11-07", "p11-10", "p11-12"],
+              req: ["p11-06", "p11-07", "p11-10", "p11-12", "b18-12"],
               note: "A grounded chatbot with retrieval, evaluation and guardrails. A working prototype is fully in reach now; Phase 17/18 harden it for production.",
             },
             {
@@ -519,12 +605,28 @@
               note: "Enough MCP for all of Phase 14 — Phase 13 not required.",
             },
             {
+              id: "b13-07",
+              bridge: true,
+              num: "13.07",
+              t: "Building an MCP Server (stdio)",
+              req: ["p11-14"],
+              note: "Bridge lesson from Phase 13. Track A lists Phase 13 lessons 01–07 as its prerequisite; 01–06 repeat 11.03, 11.09, 11.14 and 14.06, so this is the only new one. Its lesson file lists 13.06 as a prerequisite; 11.14 covers the same objectives.",
+            },
+            {
+              id: "b13-09",
+              bridge: true,
+              num: "13.09",
+              t: "MCP Transports: stdio & Streamable HTTP",
+              req: ["b13-07"],
+              note: "Bridge lesson from Phase 13. Needed for 19.13, whose core objective is serving MCP over Streamable HTTP. Its lesson file also lists 13.08 (MCP client) as a prerequisite; 11.14 covers the client side well enough.",
+            },
+            {
               id: "proj-19-13",
               proj: true,
               num: "19.13",
               t: "Project: MCP Server (with tools)",
-              req: ["p11-14"],
-              note: "Build and expose an MCP server your agents can call. The core server is reachable now; Phase 13 adds registry, supply-chain and conformance hardening later.",
+              req: ["p11-14", "b13-07", "b13-09"],
+              note: "Build and expose an MCP server your agents can call. The core server is reachable now; Phase 13 adds registry, supply-chain and conformance hardening later. Build the core server. The project's 'required path' (13.28–13.31) is for production readiness and pulls in about 13 more Phase 13 lessons, so it's left out on purpose.",
             },
             {
               id: "p11-15",
@@ -598,7 +700,7 @@
               proj: true,
               num: "19.20-29",
               t: "Project: Agent Harness Build (Track A, 10 stages)",
-              req: ["p11-09", "p14-01", "p14-02", "p14-06"],
+              req: ["p11-09", "p14-01", "p14-02", "p14-06", "b13-07"],
               note: "The core agent-engineering build: agent loop → tool registry → JSON-RPC transport → dispatcher → plan/execute → verification gates → sandbox → eval harness → OTel traces. The single most interview-relevant project here. Start now; later stages reuse the workbench + eval lessons (14.30/33/36/38/23) you'll reach.",
             },
             {
@@ -624,6 +726,14 @@
               num: "14.11",
               t: "Planning: HTN & Evolutionary",
               req: ["p14-02"],
+            },
+            {
+              id: "proj-trackD",
+              proj: true,
+              num: "19.50-57",
+              t: "Project: Research Agent Loop (Track D, 8 stages)",
+              req: ["proj-trackA", "p14-03", "p14-04", "p14-05"],
+              note: "Eight 90-minute stages on top of your Track A harness: hypothesis generator, BM25 + citation-graph literature search, sandboxed experiment runner, statistical result evaluator, paper writer, a critic loop with convergence and budget rules (Self-Refine / Reflexion), and an asyncio scheduler that prunes branches with UCB (the search idea behind ToT / LATS). The only project that practises 14.03–14.05.",
             },
           ],
         },
@@ -655,6 +765,14 @@
               num: "14.10",
               t: "Skill Libraries (Voyager)",
               req: ["p14-08"],
+            },
+            {
+              id: "proj-19-17",
+              proj: true,
+              num: "19.17",
+              t: "Project: Personal AI Tutor (text-only scope)",
+              req: ["p11-16", "p14-09"],
+              note: "Text-only scope: build parts 1–4 of the project (curriculum graph, Bayesian knowledge tracing learner model, LangGraph Socratic tutor policy, episodic + semantic memory) plus a light safety check. Skip voice, photo math and the 10-learner study. About 10 hours. The only project that makes you build agent memory (14.07–14.09). Idea: make this curriculum the subject and use the tracker's prerequisite graph as the concept graph. Starter code: phases/19-capstone-projects/17-personal-ai-tutor/code/main.py.",
             },
           ],
         },
@@ -791,6 +909,14 @@
               note: "Reinforces 14.21 (computer use).",
             },
             {
+              id: "proj-trackI",
+              proj: true,
+              num: "19.82-87",
+              t: "Project: Safety Gate (Track I, 6 stages)",
+              req: ["proj-trackA", "p11-12", "p14-27"],
+              note: "Six 90-minute stages: jailbreak taxonomy, prompt-injection detector, refusal evaluation (helpfulness and refusal measured separately), output content-classifier routing, a constitutional rules engine, and a checkpoint before, during and after generation with an audit trail. Hands-on practice for 11.12 and 14.27. It lists Phase 18 (safety) as a prerequisite, which isn't in this plan; 11.12 + 14.27 cover most of it.",
+            },
+            {
               id: "p14-28",
               num: "14.28",
               t: "Orchestration: supervisor/swarm/hierarchical",
@@ -801,8 +927,8 @@
               proj: true,
               num: "19.10",
               t: "Project: Multi-Agent Software Team",
-              req: ["p14-15", "p14-28"],
-              note: "A role-based team (planner / coder / reviewer) built on CrewAI + orchestration patterns. Prototype now; Phase 16 deepens coordination, consensus and scaling.",
+              req: ["p14-13", "p14-28"],
+              note: "A role-based team (architect / parallel coders / reviewer / tester) built on LangGraph + orchestration patterns, with A2A messages between agents. Prototype now; Phase 16 deepens coordination, consensus and scaling.",
             },
             {
               id: "p14-29",
@@ -996,6 +1122,168 @@
         },
       ];
 
+      /* ---- Focus: what to do in each lesson. v = build | run | real | read ---- */
+      const FOCUS = {
+        "bg-tokens": { v: "run", do: "Concept + run bpe.py once and watch the merges happen. Don't rewrite it.", why: "Ten minutes of watching BPE merges explains token counts, odd splits and cost better than any amount of reading." },
+        "bg-sampling": { v: "read", do: "Concept on generation + Step 7 (text generation) only.", why: "You need temperature and top-k/p as concepts. Training a mini GPT is the model-building track you chose to skip." },
+
+        "p11-01": { v: "real", do: "Concept (anatomy, patterns, anti-patterns). Skip Build It. Then spend 30 min trying 3–4 patterns against a real model (Use It shows the calls).", why: "You're right about this one: the code is a template dict, a simulated LLM that returns canned strings, and a keyword scorer. But prompting is learned by doing, so replace the fake harness with real calls." },
+        "p11-02": { v: "real", do: "Concept + Build It Step 3 (self-consistency voting). Skip the ToT solver (14.04 covers it). Try CoT vs. no-CoT on 5 real problems.", why: "Same simulated LLM as 11.01. Self-consistency is the one mechanism worth seeing in code." },
+        "p11-03": { v: "run", do: "Concept + run Step 3 (constrained token filter). In products, use Pydantic + the provider's structured outputs (Use It).", why: "Constrained decoding is the deep-understanding gem here: it's why schema output can be guaranteed. The hand-made JSON validator is plumbing." },
+        "p11-04": { v: "build", do: "Concept + Build It Steps 3–5 (similarity functions, brute-force index, search). Skip 'embeddings from scratch'.", why: "Cosine similarity + top-k is about 40 lines, and RAG, memory and semantic caching all sit on it." },
+        "p11-05": { v: "build", do: "Concept + build the budget manager, lost-in-the-middle reordering and history compressor (Steps 2–4).", why: "These are exactly what you write in every real agent. No library hides this from you." },
+        "p11-06": { v: "build", do: "All of Build It: chunk → retrieve → assemble prompt. Then swap in a real embedding API + LLM (Use It).", why: "The most-built LLM product pattern. You only understand chunking and retrieval failures after you've written them." },
+        "p11-07": { v: "build", do: "Build BM25 + reciprocal rank fusion (Steps 1–3). Read HyDE, parent-child and faithfulness; you build those in Track F. Use a real cross-encoder in 19.02.", why: "Hybrid search is what fixes most bad RAG in production. The other techniques are good to know but situational." },
+        "p11-09": { v: "build", do: "Build the registry + dispatch loop + argument validation, then run it against a real tool-calling API.", why: "Tool dispatch is the core of every agent. Do it properly here and only skim 14.06." },
+        "p11-10": { v: "build", do: "Build LLM-as-judge + the confidence-interval comparison. Run against a real model on 20 of your own cases.", why: "Evals are what separate a demo from a product, and the statistics only make sense once you've computed them yourself." },
+        "p11-11": { v: "run", do: "Concept + Steps 3 (semantic cache) and 6 (model router). Skip the exact cache and rate limiter.", why: "The LLM-specific parts are semantic caching and routing. A rate limiter is generic backend code you already know." },
+        "p11-12": { v: "read", do: "Concept + skim Step 3 (pipeline shape). Look at the OpenAI moderation API in Use It.", why: "The code is mostly regex lists. The ideas matter, and 14.27 goes deeper on injection." },
+        "p11-14": { v: "run", do: "Concept + run main.py and its tests. Delete the metadata from one request and watch it get rejected (Use It). Build the real thing in project 19.13 with the official SDK.", why: "MCP is a wire protocol, and seeing the requests is the understanding. The 19.13 project covers the product side." },
+        "p11-15": { v: "real", do: "Read it all (it's short), then make one real call with cache_control and check cache_read tokens in the response.", why: "Build It here is provider API calls anyway. One measured cache hit teaches more than the code." },
+        "p11-16": { v: "run", do: "Run main.py with your API key: the checkpointer, the interrupt and time-travel.", why: "This one uses real LangGraph + Claude, not a toy. If you ever use LangGraph, this is your template. It also makes 14.13 a read-only lesson." },
+        "p11-17": { v: "read", do: "Concept + the decision matrix. Skip the code (a hard-coded decision tree).", why: "It's a judgment lesson; the code just encodes the table you already read." },
+        "p11-08": { v: "read", do: "Concept + read Steps 1 and 5 of the code (LoRA layer, merging weights). Skip the rest.", why: "Products rarely fine-tune. For deep understanding, the low-rank math is 20 lines and worth seeing; the training loop isn't." },
+        "p11-13": { v: "read", do: "Read the architecture (Concept). Skip the 700-line code; build your own in project 19.08 with real APIs instead.", why: "It wires together pieces you already built in 11.04–11.12. Doing that yourself in 19.08 is the same lesson, but real." },
+
+        "p14-01": { v: "build", do: "Write the loop yourself from the five ingredients, then replace ToyLLM with a real Claude call. Do every exercise.", why: "The most important lesson in both phases. Every framework later is this loop plus ergonomics." },
+        "p14-06": { v: "read", do: "Concept, especially tool description quality. Skip the code.", why: "Overlaps 11.09, which you already built." },
+        "p14-02": { v: "read", do: "Concept + skim the plan-DAG validation in main.py.", why: "Useful pattern to recognise; it ships via LangGraph/CrewAI flows rather than code you'd write." },
+        "p14-03": { v: "read", do: "Concept only.", why: "The idea (store failure reflections, retry with them) is clear from the text; the code is about 100 lines restating it." },
+        "p14-04": { v: "read", do: "Concept only.", why: "Rarely used in production (the lesson itself says it lives behind a complexity gate). Know it exists." },
+        "p14-05": { v: "run", do: "Concept + run main.py. Note the stop policy.", why: "Evaluator-optimizer is one of the most-used patterns in practice, and the code is short." },
+        "p14-11": { v: "read", do: "Skim Concept.", why: "Niche. None of the frameworks ship it." },
+        "p14-07": { v: "run", do: "Concept + run main.py and watch what gets paged out to archival memory.", why: "Every production memory system is a variant of this one. Seeing eviction once makes 14.08–14.09 easy reads." },
+        "p14-08": { v: "read", do: "Concept only.", why: "Builds on 14.07. Letta-specific shape." },
+        "p14-09": { v: "read", do: "Concept only (vector + graph + key-value fusion).", why: "You'd use Mem0 or Zep rather than write this." },
+        "p14-10": { v: "read", do: "Concept only.", why: "You already use Claude skills; this gives you the research lineage." },
+        "p14-12": { v: "build", do: "Build all five patterns against a real model (about 10–15 lines each). Read 'Building Effective Agents' from Further Reading.", why: "Most real 'agents' are one of these five workflows. Being able to write them in minutes is the product skill." },
+        "p14-13": { v: "read", do: "Concept only (you ran real LangGraph in 11.16).", why: "This is a stdlib re-creation of LangGraph checkpointing, and 11.16 already showed you the real thing." },
+        "p14-14": { v: "read", do: "Skim Concept.", why: "AutoGen is in maintenance mode, and the code is a toy actor runtime." },
+        "p14-15": { v: "read", do: "Concept + Pitfalls.", why: "Framework knowledge. Use the real CrewAI if you need it." },
+        "p14-16": { v: "read", do: "Concept. Try the real SDK only if you're building on OpenAI.", why: "The lesson code imitates the SDK in stdlib; the real SDK is faster to learn directly." },
+        "p14-17": { v: "real", do: "Concept, then build one small agent with the real Claude Agent SDK (a subagent + a hook). Skip the stdlib imitation.", why: "Likely your main product tool. Use the real thing, not a copy." },
+        "p14-18": { v: "read", do: "Skim Concept.", why: "Runtime comparison. Come back if you pick one of these." },
+        "p14-19": { v: "read", do: "Concept (what Verified means, FAIL_TO_PASS).", why: "You need to read benchmark claims critically, not run SWE-bench." },
+        "p14-20": { v: "read", do: "Skim Concept.", why: "Same as 14.19, for web and desktop agents." },
+        "p14-21": { v: "read", do: "Concept, especially the per-step safety gate.", why: "Code only matters if you build a computer-use agent." },
+        "p14-22": { v: "read", do: "Concept only, or skip if voice isn't a product interest.", why: "A specialised stack. The code simulates a pipeline you'd build with Pipecat or LiveKit." },
+        "p14-24": { v: "real", do: "Concept, then wire Langfuse (or Phoenix) into one of your projects instead of running the toy.", why: "Observability is learned by looking at your own traces." },
+        "p14-23": { v: "run", do: "Concept + run main.py and read the span attributes it emits. Use them for real in project 19.11.", why: "The attribute names are the standard. Seeing one real span makes them stick." },
+        "p14-25": { v: "read", do: "Concept only.", why: "A research pattern, rarely in production." },
+        "p14-26": { v: "read", do: "Read carefully, twice. Skim the detectors in main.py.", why: "High value: this is the list of how your agents will break." },
+        "p14-27": { v: "run", do: "Read carefully + run main.py. Try to break the plan-validate-execute (PVE) defense with your own injection.", why: "Any product with tools plus untrusted input needs this. Attacking it yourself teaches more than reading." },
+        "p14-28": { v: "read", do: "Concept only.", why: "Choosing a topology is a judgment skill; the code is about 80 lines of wiring." },
+        "p14-29": { v: "read", do: "Concept only.", why: "Queues, events and cron are general backend knowledge applied to agents." },
+        "p14-30": { v: "build", do: "Build the three-layer eval suite for one of your own projects and run it in CI.", why: "The agent-level version of 11.10. This habit matters most for shipping agents." },
+
+        "p14-31": { v: "read", do: "Read Concept fully (it's long and good). Skip the code.", why: "It sets up the seven workbench surfaces that the next 11 lessons build." },
+        "p14-32": { v: "run", do: "Concept + run main.py, then add the three files to a repo of your own.", why: "The workbench lessons are practical. Each one's code is a real tool, deterministic and fast to run." },
+        "p14-33": { v: "run", do: "Concept + run the rule checker against agent-rules.md.", why: "Same reason as 14.32." },
+        "p14-34": { v: "read", do: "Concept + 'Production patterns'.", why: "A state schema with atomic writes. The idea is enough." },
+        "p14-35": { v: "read", do: "Concept + 'Production patterns'.", why: "Init scripts are a familiar dev habit." },
+        "p14-36": { v: "run", do: "Concept + run the scope checker on a sample diff.", why: "Scope contracts are one of the two most useful controls in this group." },
+        "p14-37": { v: "read", do: "Concept + 'Production patterns'.", why: "Claude Code's Bash tool already does this; the idea is what transfers." },
+        "p14-38": { v: "build", do: "Build the verification gate and use it on a real repo.", why: "The deciding control in the workbench, and the most reusable code in Phase 14 G." },
+        "p14-39": { v: "run", do: "Concept + run main.py, then write a reviewer rubric for your own project.", why: "The builder/reviewer split is a pattern you'll reuse everywhere." },
+        "p14-40": { v: "read", do: "Concept only.", why: "The handoff packet is a template; adopt it rather than code it." },
+        "p14-41": { v: "read", do: "Read the results.", why: "This is the evidence for why the workbench is worth it. Nothing to build." },
+        "p14-42": { v: "build", do: "Do the capstone: assemble the pack and drop it into a real repo. Read 'Career Practice'.", why: "Here the workbench code all comes together. This is where you write it, not lesson by lesson." },
+
+        "p14-47": { v: "read", do: "Read, then fill in outputs/outcome-frame.json for your current project by hand.", why: "You're right here: the code is about 60 lines that print a JSON template. The value is the template, used on a real project." },
+        "p14-48": { v: "read", do: "Read + fill in the artifact for your project.", why: "Same as 14.47." },
+        "p14-49": { v: "read", do: "Read + fill in the assumption map for your project.", why: "Same as 14.47." },
+        "p14-50": { v: "read", do: "Read + fill in the slice decision for your project.", why: "Same as 14.47." },
+        "p14-51": { v: "read", do: "Read + write one spec in this format.", why: "Same as 14.47." },
+        "p14-52": { v: "read", do: "Read + define outcome and guardrail metrics for your project.", why: "Same as 14.47." },
+        "p14-53": { v: "read", do: "Read + fill in the stage decision.", why: "Same as 14.47." },
+        "p14-43": { v: "read", do: "Read + frame your next real task with it.", why: "A thinking framework; the code is about 90 lines that output a template." },
+        "p14-44": { v: "read", do: "Read + make one evidence-backed plan.", why: "Same as 14.43." },
+        "p14-45": { v: "read", do: "Read only.", why: "Same as 14.43." },
+        "p14-46": { v: "read", do: "Read only.", why: "Same as 14.43." },
+        "b13-07": { v: "run", do: "Concept (dispatch loop, validation, discovery, typed results) + run main.py --demo and send it one request by hand. Skip 'Explicit legacy compatibility'.", why: "You write a stdio server yourself in Track A stage 22 and again in 19.13, so building it here too would be the same work three times. Running it shows you the target." },
+        "b13-09": { v: "run", do: "Concept on Streamable HTTP: POST-only, required headers, request-scoped SSE, subscriptions/listen. Run main.py. Skip 'HTTP dual-era compatibility'.", why: "19.13 makes you build this transport. The lesson code is the reference to compare yours against." },
+        "b18-12": { v: "read", do: "Concept: the PAIR loop, why it beats one-shot probing, TAP, and attack success rate. Run main.py once (it's a mock).", why: "19.08's red-team step is where you run PAIR for real; this gives you the algorithm. The mock code only shows the control flow." },
+        "p14-54": { v: "run", do: "Read + do the Practice Lab and Verify It sections.", why: "Unlike 14.43–14.53 it has a real lab, and it closes out the whole group." },
+      };
+      const FOCUS_LABEL = { build: "Build", run: "Run", real: "Real API", read: "Read" };
+
+      /* ---- Practised in: which 🚀 projects make you apply each lesson.
+         Taken from each project's stack and architecture (Track A = stages 19.20–19.29).
+         "any" = a planning lesson you apply when scoping whichever project you start. ---- */
+      const T = "proj-trackA", PF = "proj-trackF", PD = "proj-trackD", PI = "proj-trackI", PT = "proj-19-17", P01 = "proj-19-01", P02 = "proj-19-02", P08 = "proj-19-08",
+        P10 = "proj-19-10", P11 = "proj-19-11", P13 = "proj-19-13", P16 = "proj-19-16";
+      const PRACTICE = {
+        "p11-01": [P08, P02, T],
+        "p11-03": [T, P13],
+        "p11-04": [P02, P08, PF],
+        "p11-05": [P01, P02],
+        "p11-06": [P02, P08, PF],
+        "p11-07": [PF, P02, P08],
+        "p11-09": [T, P13],
+        "p11-10": [P08, P11, T, PF],
+        "p11-11": [P08, P11, P16],
+        "p11-12": [PI, P08],
+        "p11-14": [P13, P01, T],
+        "p11-15": [P02, P08],
+        "p11-16": [P10, P08, P02, PT],
+        "p11-13": [P08],
+        "p14-01": [T, P01, P16],
+        "p14-06": [T, P01],
+        "p14-02": [T],
+        "p14-03": [PD],
+        "p14-04": [PD],
+        "p14-07": [PT],
+        "p14-08": [PT],
+        "p14-09": [PT],
+        "p14-05": [PD, P10],
+        "p14-12": [P10],
+        "p14-13": [P10],
+        "p14-19": [P01, P10, P16],
+        "p14-24": [P11, P08],
+        "p14-23": [T, P11, P01],
+        "p14-26": [P11],
+        "p14-27": [PI, P16, P01],
+        "p14-28": [P10],
+        "p14-29": [P16, P10],
+        "p14-30": [T, P01],
+        "p14-31": [P16],
+        "p14-32": [P16, P01],
+        "p14-33": [P16],
+        "p14-34": [P16, P10],
+        "p14-35": [P16],
+        "p14-36": [P16, P01],
+        "p14-37": [T, P16],
+        "p14-38": [T, P16],
+        "p14-39": [P10],
+        "p14-40": [P10],
+        "p14-41": [P16],
+        "p14-42": [P01],
+        "p14-45": [P10],
+        "b13-07": [T, P13],
+        "b13-09": [P13],
+        "b18-12": [P08],
+        "p14-43": "any", "p14-44": "any", "p14-46": "any", "p14-47": "any", "p14-48": "any",
+        "p14-49": "any", "p14-50": "any", "p14-51": "any", "p14-52": "any", "p14-53": "any",
+        "p14-54": "any",
+      };
+      function practiceHtml(id) {
+        const p = PRACTICE[id];
+        if (p === "any")
+          return `<div class="practice">Practised in: <span class="muted">use it to scope whichever 🚀 project you start next</span></div>`;
+        if (!p)
+          return FOCUS[id] && FOCUS[id].v !== "read"
+            ? `<div class="practice"><span class="muted">No project uses this one, so the hands-on step above is your only practice. Don't skip it.</span></div>`
+            : `<div class="practice"><span class="muted">No project uses this one. Reading for awareness is the goal; go deeper when a product needs it.</span></div>`;
+        const pills = p
+          .map((pid) => {
+            const name = byId[pid].t.replace(/^Project:\s*/, "").replace(/\s*\((Track \w)[^)]*\)$/, " ($1)").replace(/\s*\(text-only scope\)$/, " (text-only)");
+            const num = byId[pid].num && /^\d/.test(byId[pid].num) ? byId[pid].num + " " : "";
+            return `<span class="pill ${done[pid] ? "ok" : "projpill"}">🚀 ${num}${name}</span>`;
+          })
+          .join("");
+        return `<div class="practice">Practised in:</div><div class="pills">${pills}</div>`;
+      }
+
       const KEY = "studyProgress_p11_14_v1";
       const byId = {};
       DATA.forEach((g) => g.items.forEach((it) => (byId[it.id] = it)));
@@ -1088,10 +1376,16 @@
         <input type="checkbox" class="chk" ${isDone ? "checked" : ""} data-id="${it.id}">
         <span class="tag">${it.num}</span>
         <div>
-          <div class="title">${it.t}<span class="status ${cls}">${statusHtml}</span></div>
+          <div class="title">${it.t}<span class="status ${cls}">${statusHtml}</span>${it.bridge ? `<span class="status s-bridge">bridge · Phase ${it.num.split(".")[0]}</span>` : ``}</div>
           ${readyMsg}
           ${it.req.length ? `<div class="meta"><span class="req">${reqLabel}</span></div><div class="pills">${pills}</div>` : ``}
           ${it.note ? `<div class="note">${it.note}</div>` : ``}
+          ${
+            FOCUS[it.id]
+              ? `<div class="focus f-${FOCUS[it.id].v}"><div class="do"><span class="fb">${FOCUS_LABEL[FOCUS[it.id].v]}</span>${FOCUS[it.id].do}</div><div class="why">Why: ${FOCUS[it.id].why}</div></div>`
+              : ``
+          }
+          ${proj ? `` : practiceHtml(it.id)}
         </div>`;
             ul.appendChild(li);
           });
